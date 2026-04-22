@@ -1,0 +1,15 @@
+/logs
+/data
+test*
+*test*
+/ibm-granite
+/phi
+/bak
+/.chainlit
+/.files
+/__pycache__
+/notebook/.ipynb_checkpoints
+
+# Environment variables (contains sensitive data)
+/.env
+.env.local

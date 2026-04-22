@@ -1,0 +1,31 @@
+llm:
+  server: "https://openrouter.ai/api/v1"
+  model: "openrouter/free"
+  api_key: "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"
+  temperature: 0.1
+  max_tokens: 512
+
+embedding:
+  model: "all-MiniLM-L6-v2"
+  device: "cpu"
+  normalize_embeddings: true
+
+qdrant:
+  url: "http://localhost:6333"
+  collection: "baseline_rag"
+  vector_size: 384
+  top_k: 5
+  score_threshold: 0.0
+
+chunking:
+  max_chars: 300
+  overlap: 0
+  preserve_sentence: true
+
+data:
+  source_json: "data/staging/json/data.json"
+  processed_dir: "data/processed"
+
+eval:
+  questions_file: "data/eval/json/ComplexWebQuestions_dev.json"
+  snippets_file: "data/staging/json/data.json"
