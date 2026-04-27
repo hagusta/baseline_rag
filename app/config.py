@@ -6,12 +6,26 @@ import yaml
 from pydantic import BaseModel
 
 
+class LoggingFileConfig(BaseModel):
+    enabled: bool = True
+    path: str = "logs/app.log"
+    max_bytes: int = 10 * 1024 * 1024  # 10MB
+    backup_count: int = 5
+
+
+class LoggingConfig(BaseModel):
+    level: str = "DEBUG"
+    format: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    file: LoggingFileConfig = LoggingFileConfig()
+
+
 class LLMConfig(BaseModel):
     server: str = "https://openrouter.ai/api/v1"
     model: str = "openrouter/free"
-    api_key: str = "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"
+    api_key: str = os.getenv("LLM_API_KEY", "")
     temperature: float = 0.1
     max_tokens: int = 512
+    price_per_token: float = 0.0
 
 
 class EmbeddingConfig(BaseModel):
@@ -32,6 +46,8 @@ class ChunkingConfig(BaseModel):
     max_chars: int = 300
     overlap: int = 0
     preserve_sentence: bool = True
+    batch_size: int = 500
+    progress_every_n_batches: int = 10
 
 
 class DataConfig(BaseModel):
@@ -44,24 +60,79 @@ class EvalConfig(BaseModel):
     snippets_file: str = "data/staging/json/data.json"
 
 
+class StorageBackendConfig(BaseModel):
+    provider: str = "qdrant"
+    url: str = "http://localhost:6333"
+    collection: str = "baseline_rag"
+
+
+class DenseStorageConfig(StorageBackendConfig):
+    vector_size: int = 384
+    dense_vector_name: str = "dense"
+
+
+class SparseStorageConfig(StorageBackendConfig):
+    sparse_vector_name: str = "sparse"
+
+
+class StorageConfig(BaseModel):
+    dense: DenseStorageConfig = DenseStorageConfig()
+    sparse: SparseStorageConfig = SparseStorageConfig()
+
+
+class RetrievalConfig(BaseModel):
+    k_values: list[int] = [3]
+    source_json: str = "data/staging/json/data.json"
+    log_file: str = "logs/retrieval_metrics.log"
+    track_details: bool = True
+    details_file: str = "logs/retrieval_details.json"
+
+
+class EvalRandomConfig(BaseModel):
+    n_questions: int = 10
+    m_questions: int = 100
+    seed: int = 42
+    cache_dir: str = "eval/run"
+
+
+class HybridSearchConfig(BaseModel):
+    enabled: bool = False
+    sparse_vector_name: str = "sparse"
+    dense_vector_name: str = "dense"
+    fusion_rrf_k: int = 60
+    bm25_k: float = 1.5
+    bm25_b: float = 0.75
+
+
 class Config(BaseModel):
+    logging: LoggingConfig = LoggingConfig()
     llm: LLMConfig = LLMConfig()
     embedding: EmbeddingConfig = EmbeddingConfig()
     qdrant: QdrantConfig = QdrantConfig()
+    storage: StorageConfig = StorageConfig()
     chunking: ChunkingConfig = ChunkingConfig()
     data: DataConfig = DataConfig()
     eval: EvalConfig = EvalConfig()
+    retrieval: RetrievalConfig = RetrievalConfig()
+    eval_random: EvalRandomConfig = EvalRandomConfig()
+    hybrid_search: HybridSearchConfig = HybridSearchConfig()
 
     @classmethod
     def load(cls, config_path: str = "config.yaml") -> "Config":
         path = Path(config_path)
         if not path.exists():
-            return cls()
+            config = cls()
+        else:
+            with open(path) as f:
+                data = yaml.safe_load(f)
+            config = cls(**data)
 
-        with open(path) as f:
-            data = yaml.safe_load(f)
+        if not config.llm.api_key:
+            env_key = os.getenv("LLM_API_KEY", "")
+            if env_key:
+                config.llm.api_key = env_key
 
-        return cls(**data)
+        return config
 
 
 _config: Config | None = None

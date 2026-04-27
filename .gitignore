@@ -13,3 +13,6 @@ test*
 # Environment variables (contains sensitive data)
 /.env
 .env.local
+/eval/run
+.env.example
+.env

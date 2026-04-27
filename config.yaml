@@ -1,9 +1,19 @@
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file:
+    enabled: true
+    path: "logs/app.log"
+    max_bytes: 10485760
+    backup_count: 5
+
 llm:
   server: "https://openrouter.ai/api/v1"
   model: "openrouter/free"
-  api_key: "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"
+  api_key: ""  # Set via LLM_API_KEY env var
   temperature: 0.1
   max_tokens: 512
+  price_per_token: 0.0
 
 embedding:
   model: "all-MiniLM-L6-v2"
@@ -17,10 +27,25 @@ qdrant:
   top_k: 5
   score_threshold: 0.0
 
+storage:
+  dense:
+    provider: "qdrant"
+    url: "http://localhost:6333"
+    collection: "baseline_rag"
+    vector_size: 384
+    dense_vector_name: "dense"
+  sparse:
+    provider: "qdrant"
+    url: "http://localhost:6333"
+    collection: "baseline_rag"
+    sparse_vector_name: "sparse"
+
 chunking:
   max_chars: 300
   overlap: 0
   preserve_sentence: true
+  batch_size: 1000
+  progress_every_n_batches: 10
 
 data:
   source_json: "data/staging/json/data.json"
@@ -29,3 +54,24 @@ data:
 eval:
   questions_file: "data/eval/json/ComplexWebQuestions_dev.json"
   snippets_file: "data/staging/json/data.json"
+
+retrieval:
+  k_values: [3]
+  source_json: "data/staging/json/data.json"
+  log_file: "logs/retrieval_metrics.log"
+  track_details: true
+  details_file: "logs/retrieval_details.json"
+
+eval_random:
+  n_questions: 10
+  m_questions: 100
+  seed: 42
+  cache_dir: "eval/run"
+
+hybrid_search:
+  enabled: False
+  sparse_vector_name: "sparse"
+  dense_vector_name: "dense"
+  fusion_rrf_k: 60
+  bm25_k: 1.5
+  bm25_b: 0.75

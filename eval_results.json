@@ -1,0 +1,122 @@
+[
+  {
+    "question": "Who was the president in 1980 of the country that has Azad Kashmir?",
+    "answer": "\n\nI don't have enough information.\n",
+    "ground_truth": "Muhammad Zia-ul-Haq",
+    "contexts": [
+      "In May 1980,Pakistani President\u00a0...",
+      "According to the Interim Constitution Act of 1974, Azad Kashmir has a separate president, prime minister, legislative assembly, Supreme Court and\u00a0...",
+      "Pakistan ... Azad Kashmir has its own elected President, Prime Minister, Legislative Assembly, High Court, with Azam Khan as its present chief justice, and official flag.",
+      "The Pakistan administered state of Azad Jammu and Kashmir was officially established on 24 October 1947. The President is the constitutional head while Prime Minister is the chief executive of the state. The President is elected by Azad Kashmir Legislative Assembly for term of 5 years.",
+      "Mar 2, 2008 - H. Kreutzmann: Kashmir and the Northern Areas of Pakistan: boundary-making along contested frontiers .... Since the mid-1980s, fighting for the control of .... president represents Azad Kashmir vis-\u00e0-vis other countries. For years the political representatives of the."
+    ]
+  },
+  {
+    "question": "What is the mascot of the team that has Nicholas S. Zeppos as its leader?",
+    "answer": "I don't have enough information.",
+    "ground_truth": "Vanderbilt University Mr. Commodore",
+    "contexts": [
+      "unofficial mascot for the ...",
+      "The current mascot\u00a0...",
+      "If you don't know any of these mascots, go check out the article and see for yourself.",
+      "Other notable mascots\u00a0...",
+      "The mascot was known as\u00a0..."
+    ]
+  },
+  {
+    "question": "What country borders Bolivia and contains Goi\u00c3\u00a1s?",
+    "answer": "Brazil",
+    "ground_truth": "Brazil",
+    "contexts": [
+      "Which of these countries border Bolivia?",
+      "border with Bolivia.",
+      "Neighboring states are Rond\u00f4nia, Amazonas, Par\u00e1, Tocantins, Goi\u00e1s and it also borders Bolivia to the southwest.",
+      "The country borders Bolivia, Brazil, Chile, Colombia, and Ecuador.",
+      "Among the countries that border with Bolivia are: Brazil (Brazilian\u00a0..."
+    ]
+  },
+  {
+    "question": "Who is the coach of the team owned by Steve Bisciotti?",
+    "answer": "John Harbaugh.",
+    "ground_truth": "John Harbaugh",
+    "contexts": [
+      "The team is owned by Steve Bisciotti and valued at $1.5 billion\u00a0...",
+      "The owner of the Baltimore Ravens, Steve Bisciotti\u00a0...",
+      "Owner, Baltimore Ravens. Steve Bisciotti is the cofounder of Allegis Group, the world's largest private staffing firm. He started the business with his cousin, and fellow billionaire, Jim Davis.",
+      "I'd like to say that I know Steve Bisciotti pretty well. Or at least I thought I did. So did Brian Billick and his entire coaching staff, to some degree. I really thought he was incapable of being\u00a0...",
+      "Owner Steve Bisciotti has faith in coach John Harbaugh, who has failed to reach the playoffs in three of the last four seasons. Said Bisciotti: \"I have to evaluate people on their ability to do their job over a long period of\u00a0..."
+    ]
+  },
+  {
+    "question": "Which professional athletes who began their careers in or before 2007 did the Cleveland Browns draft?",
+    "answer": "I don't have enough information.",
+    "ground_truth": "Jeff Faine",
+    "contexts": [
+      "During the 2007 NFL Draft, the Browns\u00a0...",
+      "Cleveland Browns Draft History - A Comprehensive List of Draft.",
+      "Cleveland Browns Draft History - A Comprehensive List of Draft.",
+      "Cleveland Browns Draft History - A Comprehensive List of Draft.",
+      "Cleveland Browns Draft History - A Comprehensive List of Draft."
+    ]
+  },
+  {
+    "question": "The country that has the national anthem Ee Mungu Nguvu Yetu accepts what currency?",
+    "answer": "I don't have enough information.",
+    "ground_truth": "Kenyan shilling",
+    "contexts": [
+      "Its GDP per capita of ... Ee Mungu Nguvu Yetu, the anthem of Kenya, is one of the first national anthems to be specifically commissioned.",
+      "\"Ee Mungu Nguvu Yetu\", the national anthem of\u00a0...",
+      "Ee Mungu Nguvu Yetu, the national anthem of Kenya, is one of the\u00a0...",
+      "Anthem: Ee Mungu Nguvu Yetu ... listen)), officially the Republic of Kenya, is a country in Africa and a founding member of the East African Community (EAC). ...",
+      "Ee Mungu Nguvu Yetu, the anthem of Kenya, is one of the first national anthems to be specifically commissioned. ..."
+    ]
+  },
+  {
+    "question": "Rift Valley Province is located in a nation that uses which form of currency?",
+    "answer": "I don't have enough information.",
+    "ground_truth": "Kenyan shilling",
+    "contexts": [
+      "Location: Rift Valley Province\u00a0...",
+      "According to Table 2.0, about 37% of total agricultural land is located in the Rift Valley province, 23 % in the Eastern province, 8% in the\u00a0...",
+      "about 37% of total agricultural land is located in the Rift Valley province, 23 % in the Eastern province, 8% in the Nyanza province, 8% in the Coast, and about 11% in the Western provinces. The North-Eastern province has almost no agricultural land. 2.1. Land Suitability Classes.",
+      "Rift Valley provinces are other pockets with very high proportions of arable land. At the other extreme,\u00a0...",
+      "Committee, Rift Valley Province\u00a0..."
+    ]
+  },
+  {
+    "question": "When did the champion of the 1999 World Series win their first World Series?",
+    "answer": "The champion of the 1999 World Series was the New York Yankees. According to the context, the 1999 World Series was the Yankees' second consecutive championship (defending their 1998 title), meaning their first World Series win was in **1998**.",
+    "ground_truth": "1923 World Series",
+    "contexts": [
+      "The 1999 World Series, the 95th edition of Major League Baseball's championship series featured a match between the defending American League and World Series champions New York Yankees of the American League against the Atlanta Braves of the National League.",
+      "The 1999 World Series, the 95th edition of Major League Baseball's championship series featured a match between the defending American League and World Series champions New York Yankees of the American League against the Atlanta Braves of the National League.",
+      "The 1999 World Series, the 95th edition of Major League Baseball's championship series featured a match between the defending American League and World Series champions New York Yankees of the American League against\u00a0...",
+      "The Official site of the MLB Postseason and 2017 World Series including news, video, history and more. ... The Astros are World Series champions for the first time in club history after their 5-1 win .... 1999. New York Yankees win series 4-0\u00a0...",
+      "List of MLB World Series Champions ... List of World Series Champions ... 1999 World Series \u2013 The New York Yankees Defeated the Atlanta Braves 4\u20130."
+    ]
+  },
+  {
+    "question": "What is the governmental type in the country where God Bless Fiji is recognized as the national anthem?",
+    "answer": "Based solely on the provided context, the answer is:\n\n**I don't have enough information.**\n\n**Reasoning:** The context describes the national anthem \"God Bless Fiji\" for Fiji, including its lyrics and a reference to a YouTube channel featuring it. However, it contains **no information** about Fiji's governmental type (e.g., republic, monarchy, parliamentary democracy, etc.). The context only discusses the anthem itself, not the country's political structure.",
+    "ground_truth": "Military dictatorship",
+    "contexts": [
+      "The National Anthem of Fiji is called \u201cGod Bless Fiji\u201d which\u00a0...",
+      "The National Anthem of Fiji is called \"God Bless Fiji\" which was\u00a0...",
+      "A national anthem is generally a patriotic musical composition that evokes and eulogizes the history, traditions, and struggles of its people, recognized either by a nation's government as the official national song, or by convention ... \"God Bless Fiji\" has lyrics in English and Fijian which are",
+      "anthem 'God Bless Fiji' is ...",
+      "Fiji National Anthem \u201cGod Bless Fiji\u201d with vocal and lyrics English ... MUSIC IS LOVE ANTHEMS Youtube Channel ..."
+    ]
+  },
+  {
+    "question": "Who is the current president of where the tv show named The Bride with White Hair was filmed in 2010?",
+    "answer": "I don't have enough information.",
+    "ground_truth": "Hu Jintao",
+    "contexts": [
+      "The Bride with White Hair (TV Series 2012\u2013 ) cast and crew credits, including actors, actresses, directors, writers and more.",
+      "The Bride with White Hair (Yu, 1993).",
+      "The Bride with White Hair (1993) cast and crew credits, including actors, actresses, directors, writers and more.",
+      "... The Bride with White Hair.",
+      "... The Bride with White Hair."
+    ]
+  }
+]

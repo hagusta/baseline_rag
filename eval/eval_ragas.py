@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import atexit
 import json
 import sys
 from pathlib import Path
@@ -7,7 +8,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from app.config import get_config
 from app.llm import get_llm
+from app.logging_config import setup_logging, get_logger
 from app.retriever import get_retriever
+
+setup_logging()
+logger = get_logger(__name__)
 
 
 def load_questions(questions_file: str, limit: int = 100):
@@ -57,30 +62,29 @@ Answer:"""
 def run_evaluation(limit: int = 100):
     config = get_config()
     retriever = get_retriever()
-    llm = get_llm()
+    llm_instance = get_llm()
 
-    print(f"Loading questions from: {config.eval.questions_file}")
+    atexit.register(lambda: llm_instance.log_usage())
+
+    logger.info(f"Loading questions from: {config.eval.questions_file}")
     questions = load_questions(config.eval.questions_file, limit)
-    print(f"Loaded {len(questions)} questions")
+    logger.info(f"Loaded {len(questions)} questions")
 
-    print("Running evaluation...")
+    logger.info("Running evaluation...")
     results = []
     for i, q in enumerate(questions):
-        print(f"Processing {i+1}/{len(questions)}: {q['question'][:50]}...")
-        result = evaluate_question(retriever, llm, q["question"], q["ground_truth"])
+        logger.info(f"Processing {i+1}/{len(questions)}: {q['question'][:50]}...")
+        result = evaluate_question(retriever, llm_instance, q["question"], q["ground_truth"])
         results.append(result)
 
-    print("\n=== Results ===")
-    for r in results[:5]:
-        print(f"Q: {r['question'][:60]}...")
-        print(f"A: {r['answer'][:100]}...")
-        print(f"GT: {r['ground_truth']}")
-        print("-" * 40)
+    logger.info("Evaluation complete")
 
     output_path = Path("eval_results.json")
     with open(output_path, "w") as f:
         json.dump(results, f, indent=2)
-    print(f"\nResults saved to: {output_path}")
+    logger.info(f"Results saved to: {output_path}")
+
+    llm_instance.log_usage()
 
 
 if __name__ == "__main__":

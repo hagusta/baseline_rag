@@ -1,6 +1,5 @@
-from typing import Any
-
 from app.config import get_config
+from app.llm_tracker import LLMTracker
 from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_openai import ChatOpenAI
 
@@ -28,15 +27,28 @@ class LLM:
             request_timeout=60,
         )
 
+        self.tracker = LLMTracker(config.llm.price_per_token)
+
     def chat(self, messages: list[dict[str, str]]) -> str:
         langchain_messages = [
             HumanMessage(content=msg["content"]) for msg in messages
         ]
         response = self.client.invoke(langchain_messages)
+
+        usage = response.response_metadata.get("usage", {})
+        if usage:
+            self.tracker.add_usage(
+                usage.get("prompt_tokens", 0),
+                usage.get("completion_tokens", 0)
+            )
+
         return response.content
 
     def complete(self, prompt: str) -> str:
         return self.chat([{"content": prompt}])
+
+    def log_usage(self):
+        self.tracker.log_summary()
 
 
 _llm: LLM | None = None
