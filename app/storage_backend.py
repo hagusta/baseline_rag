@@ -208,7 +208,15 @@ class QdrantStorageBackend(StorageBackend):
 
     def _points_to_documents(self, results) -> list[Document]:
         documents = []
+        seen_ids = set()
+        duplicate_count = 0
+
         for result in results:
+            if result.id in seen_ids:
+                duplicate_count += 1
+                continue
+            seen_ids.add(result.id)
+
             documents.append(
                 Document(
                     page_content=result.payload.get("text", ""),
@@ -219,6 +227,10 @@ class QdrantStorageBackend(StorageBackend):
                     },
                 )
             )
+
+        if duplicate_count > 0:
+            logger.warning(f"Removed {duplicate_count} duplicate results by point ID")
+
         return documents
 
 

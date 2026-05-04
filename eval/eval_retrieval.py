@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
+from datetime import datetime
 import ijson
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -39,7 +41,8 @@ def write_metrics_table(metrics_results: dict, k_values: list, log_file: str):
 
     with open(log_file, 'w') as f:
         f.write("Retrieval Metrics Evaluation\n")
-        f.write("=" * 50 + "\n\n")
+        f.write("=" * 50 + "\n")
+        f.write(f"Timestamp: {datetime.now().isoformat()}\n\n")
 
         for k in k_values:
             f.write(f"K={k}\n")
@@ -55,12 +58,15 @@ def write_metrics_table(metrics_results: dict, k_values: list, log_file: str):
             f.write("\n")
 
 
-def run_evaluation(limit: int = 0):
+def run_evaluation(limit: int = 0, search_mode: str | None = None, rerank: bool = False):
     config = get_config()
     retriever = get_retriever()
+    retriever.reset_cache()  # Clear cached state
     k_values = config.retrieval.k_values
 
+    start_time = time.time()
     logger.info(f"Retrieval Metrics Evaluation (k={k_values})")
+    logger.info(f"Search mode: {search_mode or 'config_default'}, Rerank: {rerank}")
 
     all_metrics = {}
     for k in k_values:
@@ -76,7 +82,7 @@ def run_evaluation(limit: int = 0):
         if limit > 0 and count >= limit:
             break
 
-        docs = retriever.search(question_text, top_k=max(k_values))
+        docs = retriever.search(question_text, top_k=max(k_values), mode=search_mode, rerank=rerank)
         retrieved = []
         for d in docs:
             retrieved.append({
@@ -132,6 +138,9 @@ def run_evaluation(limit: int = 0):
 
     logger.info(f"Evaluated {count} questions total")
 
+    elapsed = time.time() - start_time
+    logger.info(f"Total runtime: {elapsed:.2f}s ({elapsed/60:.2f}m)")
+
     results = aggregate_metrics(all_metrics, k_values)
 
     write_metrics_table(results, k_values, config.retrieval.log_file)
@@ -140,8 +149,9 @@ def run_evaluation(limit: int = 0):
     if config.retrieval.track_details:
         details_path = Path(config.retrieval.details_file)
         details_path.parent.mkdir(parents=True, exist_ok=True)
+        output = {"timestamp": datetime.now().isoformat(), "details": all_details}
         with open(config.retrieval.details_file, 'w') as f:
-            json.dump(all_details, f, indent=2)
+            json.dump(output, f, indent=2)
         logger.info(f"Details written to: {config.retrieval.details_file}")
 
     for k in k_values:
@@ -157,6 +167,9 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Evaluate retrieval metrics")
     parser.add_argument("--limit", type=int, default=0, help="Limit number of questions (0 = all)")
+    parser.add_argument("--search", choices=["dense", "hybrid"], default=None,
+                        help="Force search mode (default: use config)")
+    parser.add_argument("--rerank", action="store_true", help="Apply reranking")
     args = parser.parse_args()
 
-    run_evaluation(limit=args.limit)
+    run_evaluation(limit=args.limit, search_mode=args.search, rerank=args.rerank)

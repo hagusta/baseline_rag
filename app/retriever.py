@@ -2,6 +2,7 @@ from typing import Any
 
 from app.config import get_config
 from app.embedding import get_embedder
+from app.reranker import get_reranker
 from app.sparse_encoder import get_encoder
 from app.storage_backend import StorageBackend, StorageConfig, create_storage_backend
 from langchain_core.documents import Document
@@ -41,9 +42,11 @@ class Retriever:
         self.top_k = config.qdrant.top_k
         self.score_threshold = config.qdrant.score_threshold
         self.hybrid_config = config.hybrid_search if hasattr(config, 'hybrid_search') else None
+        self.reranker_config = config.reranker if hasattr(config, 'reranker') else None
         self.search_mode = search_mode
         self._sparse_checked = False
         self._has_sparse = False
+        self._reranker = get_reranker()
 
     def reset_cache(self):
         """Reset cached state (call before each eval run to force re-check)."""
@@ -66,9 +69,24 @@ class Retriever:
             return self.search_mode
         return "hybrid" if (self.hybrid_config and self.hybrid_config.enabled) else "dense"
 
-    def search(self, query: str, top_k: int | None = None, mode: str | None = None) -> list[Document]:
+    def search(self, query: str, top_k: int | None = None, mode: str | None = None, rerank: bool = False) -> list[Document]:
         effective_mode = self._resolve_search_mode(mode)
-        return self._execute_search(query, top_k or self.top_k, effective_mode)
+
+        if rerank:
+            initial_k = self.reranker_config.initial_k if self.reranker_config else 10
+            docs = self._execute_search(query, initial_k, effective_mode)
+            docs = self._reranker.rerank(query, docs)
+            final = docs[:top_k or self.top_k]
+        else:
+            final = self._execute_search(query, top_k or self.top_k, effective_mode)
+
+        # Log duplicate check
+        ids = [d.metadata.get('id', '') for d in final]
+        unique_ids = set(ids)
+        if len(unique_ids) < len(ids):
+            logger.warning(f"Search returned {len(ids)} results with {len(ids) - len(unique_ids)} duplicates")
+
+        return final
 
     def _execute_search(self, query: str, top_k: int, mode: str) -> list[Document]:
         logger.info(f"Search mode: {mode}")

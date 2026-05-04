@@ -8,17 +8,20 @@ logging:
     backup_count: 5
 
 llm:
-  server: "https://openrouter.ai/api/v1"
-  model: "openrouter/free"
+  server: "https://api.cerebras.ai/v1"
+  model: "llama3.1-8b"
   api_key: ""  # Set via LLM_API_KEY env var
   temperature: 0.1
-  max_tokens: 512
+  max_tokens: 1024
   price_per_token: 0.0
 
 embedding:
   model: "all-MiniLM-L6-v2"
   device: "cpu"
   normalize_embeddings: true
+
+embeddings:
+  model: "text-embedding-ada-002"
 
 qdrant:
   url: "http://localhost:6333"
@@ -69,9 +72,27 @@ eval_random:
   cache_dir: "eval/run"
 
 hybrid_search:
-  enabled: False
+  enabled: false
   sparse_vector_name: "sparse"
   dense_vector_name: "dense"
   fusion_rrf_k: 60
   bm25_k: 1.5
   bm25_b: 0.75
+
+reranker:
+  enabled: true
+  model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  initial_k: 100
+
+agentic_retrieval:
+  enabled: false
+  max_iterations: 3
+  top_k: 5
+  entity_extractor: "llm"
+  llm:
+    server: "https://api.cerebras.ai/v1"
+    model: "llama3.1-8b"
+    api_key: ""  # Set via LLM_API_KEY env var
+    temperature: 0.0
+    max_tokens: 1024
+    price_per_token: 0.0

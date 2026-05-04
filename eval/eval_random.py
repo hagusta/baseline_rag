@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
+from datetime import datetime
 import argparse
 import json
 import os
 import random
 import shutil
 import sys
+import time
 from pathlib import Path
 
 import ijson
@@ -68,6 +70,7 @@ def save_selection(n_questions: list, m_questions: list, cache_dir: str, seed: i
     cache_file = Path(cache_dir) / f"selection_{seed}.json"
     data = {
         "seed": seed,
+        "timestamp": datetime.now().isoformat(),
         "n_question_ids": n_questions,
         "m_question_ids": m_questions,
     }
@@ -107,13 +110,16 @@ def create_filtered_source(source_json: str, question_ids: list):
     return output_file
 
 
-def eval_retrieval_on_questions(questions_file: str, n_question_ids: list, k_values: list, search_mode: str | None = None):
+def eval_retrieval_on_questions(questions_file: str, n_question_ids: list, k_values: list, search_mode: str | None = None, rerank: bool = False):
     """Run retrieval evaluation on specific questions."""
     from app.config import get_config
 
     config = get_config()
     retriever = get_retriever()
     retriever.reset_cache()  # Clear cached state
+
+    eval_start = time.time()
+    logger.info(f"Evaluation started. Search: {search_mode or 'config'}, Rerank: {rerank}")
 
     if search_mode:
         retriever.search_mode = search_mode
@@ -137,7 +143,7 @@ def eval_retrieval_on_questions(questions_file: str, n_question_ids: list, k_val
         q_data = eval_lookup[qid]
         question_text = q_data.get("question", "")
 
-        docs = retriever.search(question_text, top_k=max(k_values), mode=search_mode)
+        docs = retriever.search(question_text, top_k=max(k_values), mode=search_mode, rerank=rerank)
         retrieved = [{"id": str(d.metadata.get("id", "")), "question_id": d.metadata.get("question_id", "")} for d in docs]
 
         relevant_question_ids = {qid}
@@ -167,7 +173,7 @@ def eval_retrieval_on_questions(questions_file: str, n_question_ids: list, k_val
         logger.info(f"Hit@{k}: {results[f'mean_hit@{k}']:.4f}")
 
 
-def run_random_eval(n: int, m: int, seed: int, rerun: bool, force_new: bool, search_mode: str | None):
+def run_random_eval(n: int, m: int, seed: int, rerun: bool, force_new: bool, search_mode: str | None, rerank: bool = False):
     """Main entry point for random evaluation."""
     config = get_config()
     eval_file = config.eval.questions_file
@@ -176,6 +182,8 @@ def run_random_eval(n: int, m: int, seed: int, rerun: bool, force_new: bool, sea
 
     cache_dir = config.eval_random.cache_dir
     cache_seed = seed
+
+    start_time = time.time()
 
     if rerun and not force_new:
         n_question_ids, m_question_ids = load_selection(cache_dir, cache_seed)
@@ -206,8 +214,10 @@ def run_random_eval(n: int, m: int, seed: int, rerun: bool, force_new: bool, sea
         logger.info("Re-ingest complete")
 
     logger.info(f"Running evaluation on {len(n_question_ids)} questions...")
-    eval_retrieval_on_questions(eval_file, n_question_ids, k_values, search_mode)
-    logger.info("Evaluation complete")
+    eval_retrieval_on_questions(eval_file, n_question_ids, k_values, search_mode, rerank)
+    
+    elapsed = time.time() - start_time
+    logger.info(f"Evaluation complete. Total runtime: {elapsed:.2f}s ({elapsed/60:.2f}m)")
 
 
 if __name__ == "__main__":
@@ -219,8 +229,9 @@ if __name__ == "__main__":
     parser.add_argument("--new", action="store_true", help="Fresh selection + re-ingest")
     parser.add_argument("--search", choices=["dense", "hybrid"], default=None,
                         help="Force search mode (default: use config)")
+    parser.add_argument("--rerank", action="store_true", help="Apply reranking")
     args = parser.parse_args()
 
     m = args.m if args.m > 0 else args.n * 10
 
-    run_random_eval(args.n, m, args.seed, args.rerun, args.new, args.search)
+    run_random_eval(args.n, m, args.seed, args.rerun, args.new, args.search, args.rerank)

@@ -28,6 +28,11 @@ class LLMConfig(BaseModel):
     price_per_token: float = 0.0
 
 
+class EmbeddingsConfig(BaseModel):
+    model: str = "text-embedding-ada-002"
+    api_key: str = os.getenv("LLM_API_KEY", "")
+
+
 class EmbeddingConfig(BaseModel):
     model: str = "all-MiniLM-L6-v2"
     device: str = "cpu"
@@ -104,10 +109,34 @@ class HybridSearchConfig(BaseModel):
     bm25_b: float = 0.75
 
 
+class RerankerConfig(BaseModel):
+    enabled: bool = True
+    model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    initial_k: int = 10
+
+
+class AgenticRetrievalLLMConfig(BaseModel):
+    server: str = "https://api.cerebras.ai/v1"
+    model: str = "llama3.1-8b"
+    api_key: str = os.getenv("LLM_API_KEY", "")
+    temperature: float = 0.0
+    max_tokens: int = 1024
+    price_per_token: float = 0.0
+
+
+class AgenticRetrievalConfig(BaseModel):
+    enabled: bool = False
+    max_iterations: int = 3
+    top_k: int = 5
+    entity_extractor: str = "llm"
+    llm: AgenticRetrievalLLMConfig = AgenticRetrievalLLMConfig()
+
+
 class Config(BaseModel):
     logging: LoggingConfig = LoggingConfig()
     llm: LLMConfig = LLMConfig()
     embedding: EmbeddingConfig = EmbeddingConfig()
+    embeddings: EmbeddingsConfig = EmbeddingsConfig()
     qdrant: QdrantConfig = QdrantConfig()
     storage: StorageConfig = StorageConfig()
     chunking: ChunkingConfig = ChunkingConfig()
@@ -116,9 +145,15 @@ class Config(BaseModel):
     retrieval: RetrievalConfig = RetrievalConfig()
     eval_random: EvalRandomConfig = EvalRandomConfig()
     hybrid_search: HybridSearchConfig = HybridSearchConfig()
+    reranker: RerankerConfig = RerankerConfig()
+    agentic_retrieval: AgenticRetrievalConfig = AgenticRetrievalConfig()
 
     @classmethod
-    def load(cls, config_path: str = "config.yaml") -> "Config":
+    def load(cls, config_path: str | None = None) -> "Config":
+        if config_path is None:
+            project_root = Path(__file__).parent.parent
+            config_path = str(project_root / "config.yaml")
+
         path = Path(config_path)
         if not path.exists():
             config = cls()

@@ -1,4 +1,4 @@
-.PHONY: install dev ingest ingest-hybrid eval eval-retrieval eval-random clean test check-vectors check-llm install-hybrid
+.PHONY: install dev ingest ingest-hybrid eval eval-retrieval eval-random clean test check-vectors check-llm install-hybrid notebook
 
 install-hybrid:
 	pip install -r requirements.txt
@@ -42,3 +42,6 @@ eval-random-new:
 clean:
 	rm -rf data/processed/*
 	rm -f eval_results.json
+
+notebook:
+	jupyter lab notebooks/
